@@ -13,6 +13,7 @@
 
 #include <vector>
 #include <gu_inttypes.hpp>
+#include <gu_init.h>
 
 using namespace gcache;
 
@@ -40,6 +41,10 @@ test_caching_fill_page(gcache::GCache&     gc,
 
 START_TEST(top_level_page_caching) // test that caching in pages work
 {
+    // Initialize utils. Ring buffer preamble needs CRC.
+    // It is done by replicator constructor, but we use GCache directly here.
+    gu_init(nullptr, nullptr);
+
     log_info << "\n#\n# top_level_page_caching\n#";
     const char* const dir_name = "";
     size_t const bh_size = sizeof(gcache::BufferHeader);
@@ -52,6 +57,12 @@ START_TEST(top_level_page_caching) // test that caching in pages work
     cfg.set("gcache.size", 0); // turn off ring buffer
     cfg.set("gcache.page_size", page_size);
     cfg.set("gcache.keep_pages_size", keep_size);
+#ifdef PXC
+    // A page is discarded when either the size or the count limit is
+    // exceeded, and with the ring buffer turned off the count limit
+    // defaults to one page. Allow two pages explicitly.
+    cfg.set("gcache.keep_pages_count", 2);
+#endif /* PXC */
 #ifndef NDEBUG
     cfg.set("gcache.debug", DEBUG);
 #endif
@@ -168,6 +179,10 @@ END_TEST
 
 START_TEST(top_level_page_caching_locking) // test that caching in pages work
 {
+    // Initialize utils. Ring buffer preamble needs CRC.
+    // It is done by replicator constructor, but we use GCache directly here.
+    gu_init(nullptr, nullptr);
+
     log_info << "\n#\n# top_level_page_caching_locking\n#";
     const char* const dir_name = "";
     size_t const bh_size = sizeof(gcache::BufferHeader);
@@ -180,6 +195,12 @@ START_TEST(top_level_page_caching_locking) // test that caching in pages work
     cfg.set("gcache.size", 0); // turn off ring buffer
     cfg.set("gcache.page_size", page_size);
     cfg.set("gcache.keep_pages_size", keep_size);
+#ifdef PXC
+    // A page is discarded when either the size or the count limit is
+    // exceeded, and with the ring buffer turned off the count limit
+    // defaults to one page. Allow two pages explicitly.
+    cfg.set("gcache.keep_pages_count", 2);
+#endif /* PXC */
 #ifndef NDEBUG
     cfg.set("gcache.debug", DEBUG);
 #endif
@@ -289,6 +310,10 @@ END_TEST
  */
 START_TEST(top_level_seqno_lock_protects_ist_buffers)
 {
+    // Initialize utils. Ring buffer preamble needs CRC.
+    // It is done by replicator constructor, but we use GCache directly here.
+    gu_init(nullptr, nullptr);
+
     log_info << "\n#\n# top_level_seqno_lock_protects_ist_buffers\n#";
     const char* const dir_name = "";
     size_t const bh_size = sizeof(gcache::BufferHeader);
